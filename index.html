@@ -6,101 +6,108 @@
   <title>Call Performance Dashboard</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #1c1c2e; min-height: 100vh; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#1c1c2e;min-height:100vh;}
 
-    /* UPLOAD */
-    #upload-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; }
-    .upload-card { background: #fff; border-radius: 16px; padding: 48px 40px; max-width: 520px; width: 100%; box-shadow: 0 4px 24px rgba(0,0,0,0.08); text-align: center; }
-    .upload-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
-    .upload-card p { font-size: 14px; color: #6b7280; margin-bottom: 32px; line-height: 1.6; }
-    .drop-zone { border: 2px dashed #c7d2fe; border-radius: 12px; padding: 40px 20px; cursor: pointer; transition: all 0.2s; background: #f8f9ff; margin-bottom: 24px; }
-    .drop-zone:hover, .drop-zone.drag-over { border-color: #6366f1; background: #eef2ff; }
-    .drop-zone p { font-size: 14px; color: #6b7280; margin: 0; }
-    .drop-zone strong { color: #6366f1; }
-    #file-input { display: none; }
-    .upload-btn { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: 12px 28px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-    .upload-btn:hover { background: #4f46e5; }
-    .hint { margin-top: 20px; font-size: 12px; color: #9ca3af; line-height: 1.6; }
+    /* ── UPLOAD ─────────────────────────── */
+    #upload-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;}
+    .upload-card{background:#fff;border-radius:16px;padding:48px 40px;max-width:520px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.08);text-align:center;}
+    .upload-card h1{font-size:24px;font-weight:700;margin-bottom:8px;}
+    .upload-card>p{font-size:14px;color:#6b7280;margin-bottom:32px;line-height:1.6;}
+    .drop-zone{border:2px dashed #c7d2fe;border-radius:12px;padding:40px 20px;cursor:pointer;transition:all .2s;background:#f8f9ff;margin-bottom:24px;}
+    .drop-zone:hover,.drop-zone.drag-over{border-color:#6366f1;background:#eef2ff;}
+    .drop-zone p{font-size:14px;color:#6b7280;margin:0;}
+    .drop-zone strong{color:#6366f1;}
+    #file-input{display:none;}
+    .upload-btn{background:#6366f1;color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:15px;font-weight:600;cursor:pointer;}
+    .upload-btn:hover{background:#4f46e5;}
+    .hint{margin-top:20px;font-size:12px;color:#9ca3af;line-height:1.6;}
 
-    /* MAPPER */
-    #mapper-screen { display: none; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; }
-    .mapper-card { background: #fff; border-radius: 16px; padding: 40px; max-width: 540px; width: 100%; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
-    .mapper-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-    .mapper-card > p { font-size: 14px; color: #6b7280; margin-bottom: 28px; }
-    .field-row { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
-    .field-label { width: 140px; font-size: 13px; font-weight: 600; color: #374151; flex-shrink: 0; }
-    .field-label span { display: block; font-weight: 400; color: #9ca3af; font-size: 11px; }
-    .field-row select { flex: 1; padding: 9px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px; color: #1c1c2e; background: #fff; cursor: pointer; }
-    .field-row select:focus { outline: none; border-color: #6366f1; }
-    .mapper-actions { display: flex; gap: 12px; margin-top: 28px; }
-    .btn-primary { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: 11px 24px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn-primary:hover { background: #4f46e5; }
-    .btn-secondary { background: #f3f4f6; color: #374151; border: none; border-radius: 8px; padding: 11px 24px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn-secondary:hover { background: #e5e7eb; }
-    .error-banner { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #991b1b; margin-bottom: 16px; }
+    /* ── MAPPER ─────────────────────────── */
+    #mapper-screen{display:none;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;}
+    .mapper-card{background:#fff;border-radius:16px;padding:40px;max-width:560px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.08);}
+    .mapper-card h2{font-size:20px;font-weight:700;margin-bottom:8px;}
+    .mapper-card>p{font-size:14px;color:#6b7280;margin-bottom:28px;}
+    .field-row{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+    .field-label{width:150px;font-size:13px;font-weight:600;color:#374151;flex-shrink:0;}
+    .field-label span{display:block;font-weight:400;color:#9ca3af;font-size:11px;}
+    .field-row select{flex:1;padding:9px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;color:#1c1c2e;background:#fff;cursor:pointer;}
+    .field-row select:focus{outline:none;border-color:#6366f1;}
+    .mapper-actions{display:flex;gap:12px;margin-top:24px;}
+    .btn-primary{background:#6366f1;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:14px;font-weight:600;cursor:pointer;}
+    .btn-primary:hover{background:#4f46e5;}
+    .btn-secondary{background:#f3f4f6;color:#374151;border:none;border-radius:8px;padding:11px 24px;font-size:14px;font-weight:600;cursor:pointer;}
+    .btn-secondary:hover{background:#e5e7eb;}
+    .error-banner{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px 16px;font-size:13px;color:#991b1b;margin-bottom:16px;}
 
-    /* DASHBOARD */
-    #dashboard { display: none; }
-    .dash-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; }
-    .dash-header h1 { font-size: 18px; font-weight: 700; }
-    .dash-header span { font-size: 13px; color: #6b7280; }
-    .dash-content { padding: 28px 32px; max-width: 1100px; margin: 0 auto; }
+    /* ── DASHBOARD ──────────────────────── */
+    #dashboard{display:none;}
+    .dash-header{background:#fff;border-bottom:1px solid #e5e7eb;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+    .dash-header h1{font-size:18px;font-weight:700;}
+    .dash-header span{font-size:13px;color:#6b7280;}
+    .dash-content{padding:28px 32px;max-width:1140px;margin:0 auto;}
 
-    /* STATS */
-    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-    .stat-card { background: #fff; border-radius: 12px; padding: 20px 22px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    .stat-label { font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .stat-value { font-size: 28px; font-weight: 700; }
-    .stat-value.accent { color: #6366f1; }
-    .stat-value.md { font-size: 20px; }
-    .stat-sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    /* stats */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .stat-card{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+    .stat-label{font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+    .stat-value{font-size:26px;font-weight:700;}
+    .stat-value.accent{color:#6366f1;}
+    .stat-value.md{font-size:18px;}
+    .stat-sub{font-size:12px;color:#9ca3af;margin-top:4px;}
 
-    /* GUIDANCE */
-    .guidance { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
-    .guidance h3 { font-size: 14px; font-weight: 700; color: #166534; margin-bottom: 8px; }
-    .guidance p { font-size: 13px; color: #15803d; line-height: 1.7; }
+    /* guidance */
+    .guidance{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin-bottom:20px;}
+    .guidance h3{font-size:14px;font-weight:700;color:#166534;margin-bottom:8px;}
+    .guidance p{font-size:13px;color:#15803d;line-height:1.7;}
 
-    /* SECTION */
-    .section { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    .section h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .section-sub { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+    /* section */
+    .section{background:#fff;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+    .section-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;gap:12px;}
+    .section h2{font-size:15px;font-weight:700;}
+    .section-sub{font-size:13px;color:#6b7280;margin-bottom:20px;}
 
-    /* HEATMAP */
-    .heatmap-wrap { overflow-x: auto; }
-    .hm-row { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; }
-    .hm-day-label { width: 80px; font-size: 12px; font-weight: 600; color: #6b7280; text-align: right; padding-right: 10px; flex-shrink: 0; }
-    .hm-hour-label { flex: 1; font-size: 10px; color: #9ca3af; text-align: center; min-width: 28px; }
-    .hm-cell { flex: 1; height: 36px; border-radius: 4px; position: relative; cursor: default; transition: transform 0.1s; min-width: 28px; }
-    .hm-cell:hover { transform: scale(1.15); z-index: 10; }
-    .hm-cell .tt { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1c1c2e; color: #fff; font-size: 11px; padding: 5px 8px; border-radius: 6px; white-space: nowrap; z-index: 100; pointer-events: none; }
-    .hm-cell:hover .tt { display: block; }
-    .hm-empty { background: #f3f4f6; }
-    .hm-legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 11px; color: #6b7280; }
-    .legend-bar { display: flex; height: 10px; width: 160px; border-radius: 4px; overflow: hidden; }
+    /* toggle */
+    .toggle-group{display:flex;background:#f3f4f6;border-radius:8px;padding:3px;gap:2px;flex-shrink:0;}
+    .toggle-btn{border:none;background:transparent;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;color:#6b7280;cursor:pointer;transition:all .15s;}
+    .toggle-btn.active{background:#fff;color:#1c1c2e;box-shadow:0 1px 3px rgba(0,0,0,.1);}
 
-    /* RECS */
-    .rec-list { display: flex; flex-direction: column; gap: 10px; }
-    .rec-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #f8f9ff; border-radius: 10px; border-left: 4px solid #6366f1; }
-    .rec-rank { font-size: 20px; font-weight: 800; color: #6366f1; width: 24px; flex-shrink: 0; }
-    .rec-time { font-size: 14px; font-weight: 700; }
-    .rec-rate-label { font-size: 12px; color: #6b7280; margin-top: 2px; }
-    .rec-badge { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    /* heatmap */
+    .heatmap-wrap{overflow-x:auto;}
+    .hm-row{display:flex;align-items:center;gap:3px;margin-bottom:3px;}
+    .hm-day-label{width:84px;font-size:12px;font-weight:600;color:#6b7280;text-align:right;padding-right:10px;flex-shrink:0;}
+    .hm-hour-label{flex:1;font-size:10px;color:#9ca3af;text-align:center;min-width:26px;}
+    .hm-cell{flex:1;height:36px;border-radius:4px;position:relative;cursor:default;transition:transform .1s;min-width:26px;}
+    .hm-cell:hover{transform:scale(1.15);z-index:10;}
+    .hm-cell .tt{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1c1c2e;color:#fff;font-size:11px;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:100;pointer-events:none;}
+    .hm-cell:hover .tt{display:block;}
+    .hm-empty{background:#f3f4f6;}
+    .hm-legend{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:#6b7280;}
+    .legend-bar{display:flex;height:10px;width:160px;border-radius:4px;overflow:hidden;}
 
-    /* REP TABLE */
-    table { width: 100%; border-collapse: collapse; }
-    th { font-size: 11px; font-weight: 600; color: #6b7280; text-align: left; padding: 8px 12px; border-bottom: 2px solid #f3f4f6; text-transform: uppercase; letter-spacing: 0.4px; }
-    td { font-size: 13px; padding: 10px 12px; border-bottom: 1px solid #f3f4f6; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f8f9ff; }
-    .bar-wrap { display: flex; align-items: center; gap: 8px; }
-    .bar-bg { flex: 1; background: #f3f4f6; border-radius: 3px; height: 6px; }
-    .bar-fill { height: 6px; border-radius: 3px; background: #6366f1; }
+    /* recs */
+    .rec-list{display:flex;flex-direction:column;gap:10px;}
+    .rec-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f8f9ff;border-radius:10px;border-left:4px solid #6366f1;}
+    .rec-rank{font-size:20px;font-weight:800;color:#6366f1;width:24px;flex-shrink:0;}
+    .rec-time{font-size:14px;font-weight:700;}
+    .rec-meta{font-size:12px;color:#6b7280;margin-top:2px;}
+    .rec-badge{background:#dcfce7;color:#166534;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+    .rec-badge.blue{background:#dbeafe;color:#1e40af;}
 
-    @media (max-width: 768px) {
-      .stats-row { grid-template-columns: repeat(2, 1fr); }
-      .dash-content { padding: 16px; }
-      .dash-header { padding: 14px 16px; flex-direction: column; align-items: flex-start; gap: 4px; }
+    /* table */
+    table{width:100%;border-collapse:collapse;}
+    th{font-size:11px;font-weight:600;color:#6b7280;text-align:left;padding:8px 12px;border-bottom:2px solid #f3f4f6;text-transform:uppercase;letter-spacing:.4px;}
+    td{font-size:13px;padding:10px 12px;border-bottom:1px solid #f3f4f6;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:#f8f9ff;}
+    .bar-wrap{display:flex;align-items:center;gap:8px;}
+    .bar-bg{flex:1;background:#f3f4f6;border-radius:3px;height:6px;}
+    .bar-fill{height:6px;border-radius:3px;background:#6366f1;}
+
+    @media(max-width:768px){
+      .stats-row{grid-template-columns:repeat(2,1fr);}
+      .dash-content{padding:16px;}
+      .dash-header{padding:14px 16px;flex-direction:column;align-items:flex-start;gap:4px;}
     }
   </style>
 </head>
@@ -109,26 +116,26 @@
 <!-- UPLOAD -->
 <div id="upload-screen">
   <div class="upload-card">
-    <h1>📊 Call Performance Dashboard</h1>
-    <p>Upload your Apollo call activity export to see when your team connects best — broken down by day and hour.</p>
+    <h1>📞 Call Performance Dashboard</h1>
+    <p>Upload your Apollo call activity export to see when your team connects best — by day, hour, and rep.</p>
     <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
       <svg width="36" height="36" fill="none" stroke="#6366f1" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:10px">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
       </svg>
       <p><strong>Click to upload</strong> or drag and drop</p>
-      <p style="margin-top:4px;font-size:12px">CSV from Apollo's call activity report</p>
+      <p style="margin-top:4px;font-size:12px">CSV from Apollo → Reports → Call Activity → Export</p>
     </div>
     <input type="file" id="file-input" accept=".csv" />
     <button class="upload-btn" onclick="document.getElementById('file-input').click()">Choose CSV File</button>
-    <p class="hint">Apollo → Reports → Call Activity → Export CSV<br/>Data stays in your browser — nothing is sent to any server.</p>
+    <p class="hint">All data stays in your browser — nothing is sent to any server.</p>
   </div>
 </div>
 
-<!-- COLUMN MAPPER -->
+<!-- MAPPER -->
 <div id="mapper-screen">
   <div class="mapper-card">
     <h2>Map Your Columns</h2>
-    <p>We couldn't auto-detect all required columns. Match your CSV headers below.</p>
+    <p>Match your CSV headers to the fields below. Date and Outcome are required.</p>
     <div id="mapper-error"></div>
     <div id="mapper-fields"></div>
     <div class="mapper-actions">
@@ -147,248 +154,409 @@
     </div>
     <button class="btn-secondary" onclick="resetAll()" style="font-size:13px;padding:8px 16px">Upload New File</button>
   </div>
+
   <div class="dash-content">
 
     <div class="stats-row">
       <div class="stat-card"><div class="stat-label">Total Calls</div><div class="stat-value" id="s-total">—</div><div class="stat-sub" id="s-period">—</div></div>
-      <div class="stat-card"><div class="stat-label">Connect Rate</div><div class="stat-value accent" id="s-rate">—</div><div class="stat-sub">calls answered</div></div>
-      <div class="stat-card"><div class="stat-label">Best Day</div><div class="stat-value md" id="s-day">—</div><div class="stat-sub" id="s-day-rate">—</div></div>
-      <div class="stat-card"><div class="stat-label">Best Hour</div><div class="stat-value md" id="s-hour">—</div><div class="stat-sub" id="s-hour-rate">—</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Duration</div><div class="stat-value accent" id="s-duration">—</div><div class="stat-sub">per connected call</div></div>
+      <div class="stat-card"><div class="stat-label">Peak Day</div><div class="stat-value md" id="s-day">—</div><div class="stat-sub" id="s-day-sub">—</div></div>
+      <div class="stat-card"><div class="stat-label">Peak Hour</div><div class="stat-value md" id="s-hour">—</div><div class="stat-sub" id="s-hour-sub">—</div></div>
     </div>
 
     <div class="guidance"><h3>🎯 Manager Guidance</h3><p id="guidance-text">—</p></div>
 
+    <!-- Heatmap -->
     <div class="section">
-      <h2>Connect Rate by Day &amp; Hour</h2>
-      <div class="section-sub">Darker green = higher connect rate. Hover any cell for details.</div>
+      <div class="section-header">
+        <div>
+          <h2>Connected Calls by Day &amp; Hour</h2>
+        </div>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="toggle-volume" onclick="switchHeatmap('volume')">Volume</button>
+          <button class="toggle-btn" id="toggle-duration" onclick="switchHeatmap('duration')">Avg Duration</button>
+        </div>
+      </div>
+      <div class="section-sub" id="hm-sub">Darker = more connected calls. Hover a cell for details.</div>
       <div class="heatmap-wrap"><div id="heatmap"></div></div>
-      <div class="hm-legend"><span>Low</span><div class="legend-bar" id="legend-bar"></div><span>High connect rate</span></div>
+      <div class="hm-legend"><span id="legend-lo">Low</span><div class="legend-bar" id="legend-bar"></div><span id="legend-hi">High volume</span></div>
     </div>
 
+    <!-- Top Windows -->
     <div class="section">
       <h2>Top Call Windows</h2>
-      <div class="section-sub">Best day + hour combinations ranked by connect rate (min. 5 calls)</div>
+      <div class="section-sub">Best day + hour combinations by connected call volume (min. 3 calls)</div>
       <div class="rec-list" id="rec-list"></div>
     </div>
 
+    <!-- Rep Breakdown -->
     <div class="section" id="rep-section" style="display:none">
       <h2>Rep Breakdown</h2>
-      <div class="section-sub">Connect rate per rep across all calls</div>
-      <table><thead><tr><th>Rep</th><th>Calls</th><th>Connected</th><th>Connect Rate</th></tr></thead><tbody id="rep-tbody"></tbody></table>
+      <div class="section-sub">Connected calls and average duration per rep</div>
+      <table>
+        <thead><tr><th>Rep</th><th>Calls</th><th>Avg Duration</th><th>Total Talk Time</th><th>Volume</th></tr></thead>
+        <tbody id="rep-tbody"></tbody>
+      </table>
     </div>
 
   </div>
 </div>
 
 <script>
-  var csvHeaders = [], csvRows = [], colMap = {};
-  var DAY_NAMES = {0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday'};
-  var DATE_KEYS    = ['date','created at','activity date','call date','timestamp','time','datetime','called at','created_at'];
-  var OUTCOME_KEYS = ['outcome','status','call outcome','disposition','result','call status','call_outcome'];
-  var REP_KEYS     = ['rep','user','assigned to','owner','salesperson','sales rep','assigned_to','created by','caller'];
-  var CONNECTED    = ['connected','answered','not interested','interested','callback','meeting','booked','scheduled','conversation','live','success','spoke','talked'];
-  var NOT_CONN     = ['voicemail','no answer','no_answer','busy','wrong number','bad number','disconnected','failed','missed','left vm','unanswered'];
+var csvHeaders=[], csvRows=[], colMap={};
+var hmMode='volume';
+var cachedRecs=[];
 
-  function detectCols(headers) {
-    var lc = headers.map(function(h){ return h.toLowerCase().trim(); });
-    function find(keys) {
-      for (var i=0;i<keys.length;i++){ var idx=lc.findIndex(function(h){ return h.includes(keys[i]); }); if(idx!==-1) return headers[idx]; }
-      return null;
+var DAY_NAMES={0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday'};
+
+// Apollo column name detection
+var DATE_KEYS    =['start time','date','created at','activity date','call date','timestamp','datetime','called at','created_at'];
+var OUTCOME_KEYS =['disposition','outcome','status','call outcome','result','call status','call_outcome'];
+var REP_KEYS     =['user','rep','assigned to','owner','salesperson','sales rep','assigned_to','created by','caller'];
+var DURATION_KEYS=['duration (seconds)','duration','duration_seconds','call duration','length'];
+
+// Apollo dispositions: "Connected - Positive/Neutral/Negative" = connected
+// Anything else = not connected
+function isConnected(v){
+  if(!v) return false;
+  var lc=v.toLowerCase().trim();
+  if(lc.startsWith('connected')) return true;
+  var connTerms=['answered','interested','callback','meeting','booked','scheduled','spoke','talked','live','success'];
+  var noConnTerms=['voicemail','no answer','no_answer','busy','wrong number','bad number','disconnected','failed','missed','left vm','unanswered','not reached'];
+  for(var i=0;i<noConnTerms.length;i++) if(lc.includes(noConnTerms[i])) return false;
+  for(var i=0;i<connTerms.length;i++) if(lc.includes(connTerms[i])) return true;
+  return false;
+}
+
+// Parse date — extract hour directly from string to preserve original timezone
+// Apollo format: "2024-09-09 14:06:55 -0400"
+function parseDateTime(s){
+  if(!s) return null;
+  // Extract hour directly from time string (HH:MM:SS portion)
+  var m=s.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+  if(m){
+    return {
+      date: new Date(+m[1], +m[2]-1, +m[3]),
+      dow: new Date(+m[1], +m[2]-1, +m[3]).getDay(),
+      hour: +m[4]
+    };
+  }
+  // Fallback: try MM/DD/YYYY
+  var m2=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\s*(\d{1,2})?:?(\d{2})?/);
+  if(m2){
+    var yr=m2[3].length===2?'20'+m2[3]:m2[3];
+    var d=new Date(yr, m2[1]-1, m2[2]);
+    return {date:d, dow:d.getDay(), hour:+(m2[4]||0)};
+  }
+  return null;
+}
+
+function detectCols(headers){
+  var lc=headers.map(function(h){return h.toLowerCase().trim();});
+  function find(keys){
+    for(var i=0;i<keys.length;i++){
+      var idx=lc.findIndex(function(h){return h===keys[i]||h.includes(keys[i]);});
+      if(idx!==-1) return headers[idx];
     }
-    return { date:find(DATE_KEYS), outcome:find(OUTCOME_KEYS), rep:find(REP_KEYS) };
-  }
-
-  function isConnected(v) {
-    if (!v) return false;
-    var lc = v.toLowerCase().trim();
-    for (var i=0;i<NOT_CONN.length;i++){ if(lc.includes(NOT_CONN[i])) return false; }
-    for (var i=0;i<CONNECTED.length;i++){ if(lc.includes(CONNECTED[i])) return true; }
-    return false;
-  }
-
-  function parseDate(s) {
-    if (!s) return null;
-    var d = new Date(s);
-    if (!isNaN(d)) return d;
-    var m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\s*(\d{1,2})?:?(\d{2})?/);
-    if (m) { var yr=m[3].length===2?'20'+m[3]:m[3]; return new Date(yr,m[1]-1,m[2],m[4]||0,m[5]||0); }
     return null;
   }
+  return {date:find(DATE_KEYS), outcome:find(OUTCOME_KEYS), rep:find(REP_KEYS), duration:find(DURATION_KEYS)};
+}
 
-  function pct(a,b){ return b===0?0:Math.round(a/b*100); }
-  function fmtH(h){ if(h===0)return'12am';if(h===12)return'12pm';return h<12?h+'am':(h-12)+'pm'; }
-  function fmtHs(h){ if(h===0)return'12a';if(h===12)return'12p';return h<12?h+'a':(h-12)+'p'; }
-  function heatColor(n){ return 'rgb('+Math.round(220-n*160)+','+Math.round(240-n*80)+','+Math.round(220-n*180)+')'; }
+function pct(a,b){return b===0?0:Math.round(a/b*100);}
+function fmtH(h){if(h===0)return'12am';if(h===12)return'12pm';return h<12?h+'am':(h-12)+'pm';}
+function fmtHs(h){if(h===0)return'12a';if(h===12)return'12p';return h<12?h+'a':(h-12)+'p';}
+function fmtDur(sec){
+  if(!sec||sec<0) return '—';
+  sec=Math.round(sec);
+  if(sec<60) return sec+'s';
+  var m=Math.floor(sec/60), s=sec%60;
+  if(m<60) return m+'m'+(s>0?' '+s+'s':'');
+  return Math.floor(m/60)+'h '+(m%60)+'m';
+}
 
-  document.getElementById('file-input').addEventListener('change', function(e){ if(e.target.files[0]) handleFile(e.target.files[0]); });
-  var dz=document.getElementById('drop-zone');
-  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('drag-over');});
-  dz.addEventListener('dragleave',function(){dz.classList.remove('drag-over');});
-  dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('drag-over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+function heatColorBlue(n){return 'rgb('+Math.round(239-n*180)+','+Math.round(246-n*140)+','+Math.round(255-n*80)+')';}
+function heatColorGreen(n){return 'rgb('+Math.round(220-n*160)+','+Math.round(240-n*80)+','+Math.round(220-n*180)+')';}
 
-  function handleFile(file) {
-    Papa.parse(file,{
-      header:true, skipEmptyLines:true,
-      complete:function(r){
-        csvHeaders=r.meta.fields||[]; csvRows=r.data;
-        var det=detectCols(csvHeaders);
-        if(det.date&&det.outcome){colMap=det;buildDashboard();}else showMapper(det);
-      },
-      error:function(e){alert('Error reading file: '+e.message);}
-    });
+// File handling
+document.getElementById('file-input').addEventListener('change',function(e){if(e.target.files[0])handleFile(e.target.files[0]);});
+var dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('drag-over');});
+dz.addEventListener('dragleave',function(){dz.classList.remove('drag-over');});
+dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('drag-over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+function handleFile(file){
+  Papa.parse(file,{
+    header:true, skipEmptyLines:true,
+    complete:function(r){
+      csvHeaders=r.meta.fields||[]; csvRows=r.data;
+      var det=detectCols(csvHeaders);
+      if(det.date&&det.outcome){colMap=det;buildDashboard();}
+      else showMapper(det);
+    },
+    error:function(e){alert('Error reading file: '+e.message);}
+  });
+}
+
+function showMapper(det){
+  document.getElementById('upload-screen').style.display='none';
+  document.getElementById('mapper-screen').style.display='flex';
+  var fields=[
+    {key:'date',    label:'Date / Time *',      hint:'When the call was made (required)'},
+    {key:'outcome', label:'Call Outcome *',      hint:'Disposition or status (required)'},
+    {key:'rep',     label:'Rep / User',          hint:'Who made the call (optional)'},
+    {key:'duration',label:'Duration (seconds)',  hint:'Call length in seconds (optional)'}
+  ];
+  document.getElementById('mapper-fields').innerHTML=fields.map(function(f){
+    return '<div class="field-row"><div class="field-label">'+f.label+'<span>'+f.hint+'</span></div>'
+      +'<select id="map-'+f.key+'"><option value="">— Not mapped —</option>'
+      +csvHeaders.map(function(h){return'<option value="'+h+'"'+(det[f.key]===h?' selected':'')+'>'+h+'</option>';}).join('')
+      +'</select></div>';
+  }).join('');
+}
+
+function applyMapping(){
+  var date=document.getElementById('map-date').value;
+  var outcome=document.getElementById('map-outcome').value;
+  if(!date||!outcome){document.getElementById('mapper-error').innerHTML='<div class="error-banner">Date and Outcome columns are required.</div>';return;}
+  colMap={date:date,outcome:outcome,rep:document.getElementById('map-rep').value||null,duration:document.getElementById('map-duration').value||null};
+  buildDashboard();
+}
+
+function buildDashboard(){
+  var records=[];
+  for(var i=0;i<csvRows.length;i++){
+    var row=csvRows[i];
+    var dt=parseDateTime(row[colMap.date]);
+    if(!dt) continue;
+    var dur=colMap.duration?parseFloat(row[colMap.duration])||0:0;
+    records.push({date:dt.date, dow:dt.dow, hour:dt.hour, connected:isConnected(row[colMap.outcome]), outcome:row[colMap.outcome]||'', rep:colMap.rep?row[colMap.rep]:null, dur:dur});
   }
+  if(!records.length){alert('No valid rows found. Check your column mapping.');return;}
+  cachedRecs=records;
+  document.getElementById('upload-screen').style.display='none';
+  document.getElementById('mapper-screen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  renderStats(records);
+  renderHeatmap(records,'volume');
+  renderRecs(records);
+  renderReps(records);
+  renderGuidance(records);
+}
 
-  function showMapper(det) {
-    document.getElementById('upload-screen').style.display='none';
-    document.getElementById('mapper-screen').style.display='flex';
-    var fields=[
-      {key:'date',label:'Date / Time *',hint:'When the call was made'},
-      {key:'outcome',label:'Call Outcome *',hint:'What happened on the call'},
-      {key:'rep',label:'Rep / User',hint:'Who made the call (optional)'}
-    ];
-    document.getElementById('mapper-fields').innerHTML=fields.map(function(f){
-      return '<div class="field-row"><div class="field-label">'+f.label+'<span>'+f.hint+'</span></div>'
-        +'<select id="map-'+f.key+'"><option value="">— Not mapped —</option>'
-        +csvHeaders.map(function(h){return'<option value="'+h+'"'+(det[f.key]===h?' selected':'')+'>'+h+'</option>';}).join('')
-        +'</select></div>';
-    }).join('');
-  }
+function renderStats(recs){
+  var total=recs.length;
+  var connRecs=recs.filter(function(r){return r.connected;});
+  var allSameOutcome = new Set(recs.map(function(r){return r.outcome;})).size===1;
 
-  function applyMapping() {
-    var date=document.getElementById('map-date').value;
-    var outcome=document.getElementById('map-outcome').value;
-    var rep=document.getElementById('map-rep').value;
-    if(!date||!outcome){document.getElementById('mapper-error').innerHTML='<div class="error-banner">Please map the Date and Outcome columns.</div>';return;}
-    colMap={date:date,outcome:outcome,rep:rep||null};
-    buildDashboard();
-  }
+  // Avg duration
+  var durRecs=connRecs.filter(function(r){return r.dur>0;});
+  var avgDur=durRecs.length?durRecs.reduce(function(s,r){return s+r.dur;},0)/durRecs.length:0;
 
-  function buildDashboard() {
-    var records=[];
-    for(var i=0;i<csvRows.length;i++){
-      var row=csvRows[i];
-      var d=parseDate(row[colMap.date]);
-      if(!d) continue;
-      records.push({date:d,dow:d.getDay(),hour:d.getHours(),connected:isConnected(row[colMap.outcome]),rep:colMap.rep?row[colMap.rep]:null});
+  // Peak day by volume
+  var byDay={};
+  recs.forEach(function(r){byDay[r.dow]=byDay[r.dow]||0;byDay[r.dow]++;});
+  var peakDay=null, peakDayCount=0;
+  Object.keys(byDay).forEach(function(d){if(byDay[d]>peakDayCount){peakDayCount=byDay[d];peakDay=+d;}});
+
+  // Peak hour by volume
+  var byHour={};
+  recs.forEach(function(r){byHour[r.hour]=byHour[r.hour]||0;byHour[r.hour]++;});
+  var peakHour=null, peakHourCount=0;
+  Object.keys(byHour).forEach(function(h){if(byHour[h]>peakHourCount){peakHourCount=byHour[h];peakHour=+h;}});
+
+  var dates=recs.map(function(r){return r.date;}).sort(function(a,b){return a-b;});
+  var fmt=function(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+
+  document.getElementById('s-total').textContent=total.toLocaleString();
+  document.getElementById('s-duration').textContent=avgDur>0?fmtDur(avgDur):'—';
+  document.getElementById('s-day').textContent=peakDay!==null?DAY_NAMES[peakDay].slice(0,3):'—';
+  document.getElementById('s-day-sub').textContent=peakDay!==null?peakDayCount+' calls':'';
+  document.getElementById('s-hour').textContent=peakHour!==null?fmtH(peakHour):'—';
+  document.getElementById('s-hour-sub').textContent=peakHour!==null?peakHourCount+' calls':'';
+  document.getElementById('s-period').textContent=fmt(dates[0])+' – '+fmt(dates[dates.length-1]);
+  document.getElementById('dash-sub').textContent=total.toLocaleString()+' calls · '+fmt(dates[0])+' – '+fmt(dates[dates.length-1]);
+}
+
+function switchHeatmap(mode){
+  hmMode=mode;
+  document.getElementById('toggle-volume').classList.toggle('active',mode==='volume');
+  document.getElementById('toggle-duration').classList.toggle('active',mode==='duration');
+  renderHeatmap(cachedRecs,mode);
+}
+
+function renderHeatmap(recs,mode){
+  var usedDaysSet={}, usedHoursSet={};
+  recs.forEach(function(r){usedDaysSet[r.dow]=true;usedHoursSet[r.hour]=true;});
+  var usedDays=Object.keys(usedDaysSet).map(Number).sort(function(a,b){return a-b;});
+  var usedHours=Object.keys(usedHoursSet).map(Number).filter(function(h){return h>=0&&h<=23;}).sort(function(a,b){return a-b;});
+  if(!usedHours.length) return;
+
+  // Fill hour range continuously
+  var minH=usedHours[0], maxH=usedHours[usedHours.length-1];
+  var hours=[];for(var h=minH;h<=maxH;h++) hours.push(h);
+
+  // Build grid
+  var grid={};
+  usedDays.forEach(function(d){grid[d]={};hours.forEach(function(h){grid[d][h]={count:0,totalDur:0};});});
+  recs.forEach(function(r){
+    if(grid[r.dow]&&grid[r.dow][r.hour]!==undefined){
+      grid[r.dow][r.hour].count++;
+      grid[r.dow][r.hour].totalDur+=r.dur;
     }
-    if(!records.length){alert('No valid rows found. Check your column mapping and date format.');return;}
-    document.getElementById('upload-screen').style.display='none';
-    document.getElementById('mapper-screen').style.display='none';
-    document.getElementById('dashboard').style.display='block';
-    renderStats(records); renderHeatmap(records); renderRecs(records); renderReps(records); renderGuidance(records);
-  }
+  });
 
-  function renderStats(recs) {
-    var total=recs.length, conn=recs.filter(function(r){return r.connected;}).length;
-    var byDay={},byHour={};
-    recs.forEach(function(r){
-      byDay[r.dow]=byDay[r.dow]||{t:0,c:0}; byDay[r.dow].t++; if(r.connected)byDay[r.dow].c++;
-      byHour[r.hour]=byHour[r.hour]||{t:0,c:0}; byHour[r.hour].t++; if(r.connected)byHour[r.hour].c++;
+  // Find max for color scale
+  var maxVal=0;
+  usedDays.forEach(function(d){
+    hours.forEach(function(h){
+      var v=grid[d][h];
+      var val=(mode==='duration'&&v.count>0)?v.totalDur/v.count:v.count;
+      maxVal=Math.max(maxVal,val);
     });
-    var bestDay=null,bdRate=0;
-    Object.keys(byDay).forEach(function(d){if(byDay[d].t>=5&&byDay[d].c/byDay[d].t>bdRate){bdRate=byDay[d].c/byDay[d].t;bestDay=+d;}});
-    var bestHour=null,bhRate=0;
-    Object.keys(byHour).forEach(function(h){if(byHour[h].t>=5&&byHour[h].c/byHour[h].t>bhRate){bhRate=byHour[h].c/byHour[h].t;bestHour=+h;}});
-    var dates=recs.map(function(r){return r.date;}).sort(function(a,b){return a-b;});
-    var fmt=function(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
-    document.getElementById('s-total').textContent=total.toLocaleString();
-    document.getElementById('s-rate').textContent=pct(conn,total)+'%';
-    document.getElementById('s-period').textContent=fmt(dates[0])+' – '+fmt(dates[dates.length-1]);
-    document.getElementById('s-day').textContent=bestDay!==null?DAY_NAMES[bestDay].slice(0,3):'—';
-    document.getElementById('s-day-rate').textContent=bestDay!==null?pct(byDay[bestDay].c,byDay[bestDay].t)+'% connect rate':'';
-    document.getElementById('s-hour').textContent=bestHour!==null?fmtH(bestHour):'—';
-    document.getElementById('s-hour-rate').textContent=bestHour!==null?pct(byHour[bestHour].c,byHour[bestHour].t)+'% connect rate':'';
-    document.getElementById('dash-sub').textContent=total.toLocaleString()+' calls · '+fmt(dates[0])+' – '+fmt(dates[dates.length-1]);
-  }
+  });
+  if(!maxVal) maxVal=1;
 
-  function renderHeatmap(recs) {
-    var usedDays=[],usedHoursSet={};
-    recs.forEach(function(r){if(usedDays.indexOf(r.dow)===-1)usedDays.push(r.dow);usedHoursSet[r.hour]=true;});
-    usedDays.sort(function(a,b){return a-b;});
-    var usedHours=Object.keys(usedHoursSet).map(Number).filter(function(h){return h>=0&&h<=23;}).sort(function(a,b){return a-b;});
-    if(!usedHours.length) return;
-    var minH=usedHours[0],maxH=usedHours[usedHours.length-1];
-    var hours=[];for(var h=minH;h<=maxH;h++)hours.push(h);
-    var grid={};
-    usedDays.forEach(function(d){grid[d]={};hours.forEach(function(h){grid[d][h]={t:0,c:0};});});
-    recs.forEach(function(r){if(grid[r.dow]&&grid[r.dow][r.hour]!==undefined){grid[r.dow][r.hour].t++;if(r.connected)grid[r.dow][r.hour].c++;}});
-    var maxRate=0;
-    usedDays.forEach(function(d){hours.forEach(function(h){var v=grid[d][h];if(v.t>=3)maxRate=Math.max(maxRate,v.c/v.t);});});
-    if(!maxRate)maxRate=1;
-    var html='<div class="hm-row"><div class="hm-day-label"></div>'+hours.map(function(h){return'<div class="hm-hour-label">'+fmtHs(h)+'</div>';}).join('')+'</div>';
-    usedDays.forEach(function(d){
-      html+='<div class="hm-row"><div class="hm-day-label">'+DAY_NAMES[d]+'</div>';
-      hours.forEach(function(h){
-        var v=grid[d][h];
-        if(!v||v.t===0){html+='<div class="hm-cell hm-empty"><div class="tt">No data</div></div>';}
-        else{html+='<div class="hm-cell" style="background:'+heatColor(v.c/v.t/maxRate)+'"><div class="tt">'+DAY_NAMES[d]+' '+fmtH(h)+': '+pct(v.c,v.t)+'% ('+v.c+'/'+v.t+')</div></div>';}
-      });
-      html+='</div>';
+  var colorFn=mode==='duration'?heatColorBlue:heatColorGreen;
+  var html='<div class="hm-row"><div class="hm-day-label"></div>'+hours.map(function(h){return'<div class="hm-hour-label">'+fmtHs(h)+'</div>';}).join('')+'</div>';
+
+  usedDays.forEach(function(d){
+    html+='<div class="hm-row"><div class="hm-day-label">'+DAY_NAMES[d]+'</div>';
+    hours.forEach(function(h){
+      var v=grid[d][h];
+      if(v.count===0){
+        html+='<div class="hm-cell hm-empty"><div class="tt">No calls</div></div>';
+      } else {
+        var avg=v.count>0?v.totalDur/v.count:0;
+        var val=mode==='duration'?avg:v.count;
+        var tip=DAY_NAMES[d]+' '+fmtH(h)+': '+v.count+' call'+(v.count!==1?'s':'')+(avg>0?' · '+fmtDur(avg)+' avg':'');
+        html+='<div class="hm-cell" style="background:'+colorFn(val/maxVal)+'"><div class="tt">'+tip+'</div></div>';
+      }
     });
-    document.getElementById('heatmap').innerHTML=html;
-    var bars='';for(var i=0;i<20;i++)bars+='<div style="flex:1;background:'+heatColor(i/19)+'"></div>';
-    document.getElementById('legend-bar').innerHTML=bars;
+    html+='</div>';
+  });
+
+  document.getElementById('heatmap').innerHTML=html;
+
+  // legend
+  var bars='';for(var i=0;i<20;i++) bars+='<div style="flex:1;background:'+colorFn(i/19)+'"></div>';
+  document.getElementById('legend-bar').innerHTML=bars;
+
+  if(mode==='duration'){
+    document.getElementById('hm-sub').textContent='Darker blue = longer average call duration. Longer calls = better conversations.';
+    document.getElementById('legend-lo').textContent='Short';
+    document.getElementById('legend-hi').textContent='Long avg duration';
+  } else {
+    document.getElementById('hm-sub').textContent='Darker green = more connected calls. Hover a cell for details.';
+    document.getElementById('legend-lo').textContent='Low';
+    document.getElementById('legend-hi').textContent='High volume';
+  }
+}
+
+function renderRecs(recs){
+  var wins={};
+  recs.forEach(function(r){
+    var k=r.dow+'-'+r.hour;
+    wins[k]=wins[k]||{dow:r.dow,hour:r.hour,count:0,totalDur:0};
+    wins[k].count++;
+    wins[k].totalDur+=r.dur;
+  });
+  var ranked=[];
+  Object.keys(wins).forEach(function(k){var w=wins[k];if(w.count>=3)ranked.push(w);});
+  ranked.sort(function(a,b){return b.count-a.count;});
+  ranked=ranked.slice(0,5);
+
+  if(!ranked.length){document.getElementById('rec-list').innerHTML='<p style="color:#6b7280;font-size:13px">Not enough data yet (need at least 3 calls per window).</p>';return;}
+
+  document.getElementById('rec-list').innerHTML=ranked.map(function(w,i){
+    var avg=w.count>0?w.totalDur/w.count:0;
+    return '<div class="rec-item">'
+      +'<div class="rec-rank">'+(i+1)+'</div>'
+      +'<div style="flex:1"><div class="rec-time">'+DAY_NAMES[w.dow]+' · '+fmtH(w.hour)+' – '+fmtH(w.hour+1)+'</div>'
+      +'<div class="rec-meta">'+w.count+' connected call'+(w.count!==1?'s':'')+(avg>0?' · '+fmtDur(avg)+' avg duration':'')+'</div></div>'
+      +'<div class="rec-badge">'+w.count+' calls</div>'
+      +(avg>0?'<div class="rec-badge blue">'+fmtDur(avg)+'</div>':'')
+      +'</div>';
+  }).join('');
+}
+
+function renderReps(recs){
+  if(!colMap.rep) return;
+  var repMap={};
+  recs.forEach(function(r){
+    var rep=r.rep||'Unknown';
+    repMap[rep]=repMap[rep]||{count:0,totalDur:0};
+    repMap[rep].count++;
+    repMap[rep].totalDur+=r.dur;
+  });
+  var sorted=[];
+  Object.keys(repMap).forEach(function(k){sorted.push([k,repMap[k]]);});
+  sorted.sort(function(a,b){return b[1].count-a[1].count;});
+  var maxCount=sorted[0]?sorted[0][1].count:1;
+
+  document.getElementById('rep-tbody').innerHTML=sorted.map(function(e){
+    var name=e[0], d=e[1];
+    var avg=d.count>0?d.totalDur/d.count:0;
+    var total=d.totalDur;
+    var w=Math.round(d.count/maxCount*100);
+    return '<tr><td><strong>'+name+'</strong></td>'
+      +'<td>'+d.count+'</td>'
+      +'<td>'+(avg>0?fmtDur(avg):'—')+'</td>'
+      +'<td>'+(total>0?fmtDur(total):'—')+'</td>'
+      +'<td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:'+w+'%"></div></div>'
+      +'<span style="font-size:12px;font-weight:600;width:28px;text-align:right">'+d.count+'</span></div></td></tr>';
+  }).join('');
+  document.getElementById('rep-section').style.display='block';
+}
+
+function renderGuidance(recs){
+  var byDay={}, byHour={};
+  recs.forEach(function(r){
+    byDay[r.dow]=byDay[r.dow]||{count:0,totalDur:0};
+    byDay[r.dow].count++; byDay[r.dow].totalDur+=r.dur;
+    byHour[r.hour]=byHour[r.hour]||{count:0,totalDur:0};
+    byHour[r.hour].count++; byHour[r.hour].totalDur+=r.dur;
+  });
+
+  var dayArr=[];
+  Object.keys(byDay).forEach(function(d){dayArr.push({day:+d,count:byDay[d].count,avg:byDay[d].totalDur/byDay[d].count});});
+  dayArr.sort(function(a,b){return b.count-a.count;});
+
+  var hourArr=[];
+  Object.keys(byHour).forEach(function(h){hourArr.push({hour:+h,count:byHour[h].count,avg:byHour[h].totalDur/byHour[h].count});});
+  hourArr.sort(function(a,b){return b.count-a.count;});
+
+  // Best duration window
+  var durArr=hourArr.filter(function(x){return x.count>=5;}).slice();
+  durArr.sort(function(a,b){return b.avg-a.avg;});
+
+  var parts=[];
+
+  if(dayArr.length>=2){
+    var best=dayArr[0], worst=dayArr[dayArr.length-1];
+    parts.push('<strong>'+DAY_NAMES[best.day]+'</strong> has the highest connection volume ('+best.count+' calls). <strong>'+DAY_NAMES[worst.day]+'</strong> is the lightest day ('+worst.count+' calls) — consider whether reps are calling less or prospects are less available.');
   }
 
-  function renderRecs(recs) {
-    var wins={};
-    recs.forEach(function(r){var k=r.dow+'-'+r.hour;wins[k]=wins[k]||{dow:r.dow,hour:r.hour,t:0,c:0};wins[k].t++;if(r.connected)wins[k].c++;});
-    var ranked=[];
-    Object.keys(wins).forEach(function(k){var w=wins[k];if(w.t>=5)ranked.push({dow:w.dow,hour:w.hour,t:w.t,c:w.c,rate:w.c/w.t});});
-    ranked.sort(function(a,b){return b.rate-a.rate;});ranked=ranked.slice(0,5);
-    if(!ranked.length){document.getElementById('rec-list').innerHTML='<p style="color:#6b7280;font-size:13px">Not enough data yet (need at least 5 calls per window).</p>';return;}
-    document.getElementById('rec-list').innerHTML=ranked.map(function(w,i){
-      return '<div class="rec-item"><div class="rec-rank">'+(i+1)+'</div><div style="flex:1"><div class="rec-time">'+DAY_NAMES[w.dow]+' · '+fmtH(w.hour)+' – '+fmtH(w.hour+1)+'</div><div class="rec-rate-label">'+w.t+' calls · '+w.c+' connected</div></div><div class="rec-badge">'+pct(w.c,w.t)+'% connect</div></div>';
-    }).join('');
+  if(hourArr.length>=2){
+    var top=hourArr.slice(0,3);
+    var topStr=top.map(function(x){return fmtH(x.hour);}).join(', ');
+    parts.push('Peak calling hours are <strong>'+topStr+'</strong>. Coach reps to prioritize these windows in their daily schedule.');
   }
 
-  function renderReps(recs) {
-    if(!colMap.rep) return;
-    var repMap={};
-    recs.forEach(function(r){var rep=r.rep||'Unknown';repMap[rep]=repMap[rep]||{t:0,c:0};repMap[rep].t++;if(r.connected)repMap[rep].c++;});
-    var sorted=[];Object.keys(repMap).forEach(function(k){sorted.push([k,repMap[k]]);});
-    sorted.sort(function(a,b){return(b[1].c/b[1].t)-(a[1].c/a[1].t);});
-    var maxRate=sorted.reduce(function(mx,e){return Math.max(mx,e[1].c/e[1].t);},0);
-    document.getElementById('rep-tbody').innerHTML=sorted.map(function(e){
-      var rate=e[1].c/e[1].t,w=Math.round(rate/maxRate*100);
-      return '<tr><td><strong>'+e[0]+'</strong></td><td>'+e[1].t+'</td><td>'+e[1].c+'</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:'+w+'%"></div></div><span style="font-size:12px;font-weight:600;width:36px;text-align:right">'+pct(e[1].c,e[1].t)+'%</span></div></td></tr>';
-    }).join('');
-    document.getElementById('rep-section').style.display='block';
+  if(durArr.length>0){
+    parts.push('Calls at <strong>'+fmtH(durArr[0].hour)+'</strong> have the longest average duration ('+fmtDur(durArr[0].avg)+'), suggesting prospects are more engaged at that time. Use the Duration heatmap to explore this further.');
   }
 
-  function renderGuidance(recs) {
-    var byDay={},buckets={morning:{t:0,c:0},midday:{t:0,c:0},afternoon:{t:0,c:0},evening:{t:0,c:0}};
-    recs.forEach(function(r){
-      byDay[r.dow]=byDay[r.dow]||{t:0,c:0};byDay[r.dow].t++;if(r.connected)byDay[r.dow].c++;
-      var b=r.hour<10?'morning':r.hour<13?'midday':r.hour<17?'afternoon':'evening';
-      buckets[b].t++;if(r.connected)buckets[b].c++;
-    });
-    var dayRanked=[];Object.keys(byDay).forEach(function(d){if(byDay[d].t>=5)dayRanked.push([d,byDay[d]]);});
-    dayRanked.sort(function(a,b){return(b[1].c/b[1].t)-(a[1].c/a[1].t);});
-    var bktRanked=[];Object.keys(buckets).forEach(function(k){if(buckets[k].t>=5)bktRanked.push([k,buckets[k]]);});
-    bktRanked.sort(function(a,b){return(b[1].c/b[1].t)-(a[1].c/a[1].t);});
-    var bktLabel={morning:'mornings (before 10am)',midday:'midday (10am–1pm)',afternoon:'afternoons (1–5pm)',evening:'evenings (after 5pm)'};
-    var parts=[];
-    if(dayRanked.length>=2){
-      var best=dayRanked[0],worst=dayRanked[dayRanked.length-1];
-      parts.push('<strong>'+DAY_NAMES[best[0]]+'</strong> is your best day at '+pct(best[1].c,best[1].t)+'% connect rate. <strong>'+DAY_NAMES[worst[0]]+'</strong> is the weakest at '+pct(worst[1].c,worst[1].t)+'% — save admin and non-calling tasks for that day.');
-    }
-    if(bktRanked.length>=2){
-      parts.push('Calls in the <strong>'+bktLabel[bktRanked[0][0]]+'</strong> connect at '+pct(bktRanked[0][1].c,bktRanked[0][1].t)+'%, well above <strong>'+bktLabel[bktRanked[bktRanked.length-1][0]]+'</strong> ('+pct(bktRanked[bktRanked.length-1][1].c,bktRanked[bktRanked.length-1][1].t)+'%). Block those peak hours on the team calendar.');
-    }
-    var overall=pct(recs.filter(function(r){return r.connected;}).length,recs.length);
-    parts.push('Overall connect rate: <strong>'+overall+'%</strong>. Use the Top Call Windows below to give reps a specific weekly calling schedule.');
-    document.getElementById('guidance-text').innerHTML=parts.join(' ');
-  }
+  document.getElementById('guidance-text').innerHTML=parts.join(' ')||'Upload more data to generate guidance.';
+}
 
-  function resetAll() {
-    document.getElementById('file-input').value='';
-    document.getElementById('dashboard').style.display='none';
-    document.getElementById('mapper-screen').style.display='none';
-    document.getElementById('upload-screen').style.display='flex';
-    document.getElementById('rep-section').style.display='none';
-    csvHeaders=[];csvRows=[];colMap={};
-  }
+function resetAll(){
+  document.getElementById('file-input').value='';
+  ['dashboard','mapper-screen'].forEach(function(id){document.getElementById(id).style.display='none';});
+  document.getElementById('upload-screen').style.display='flex';
+  document.getElementById('rep-section').style.display='none';
+  csvHeaders=[];csvRows=[];colMap={};cachedRecs=[];hmMode='volume';
+}
 </script>
 </body>
 </html>
